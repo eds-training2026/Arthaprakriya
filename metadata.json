@@ -1,0 +1,6 @@
+{
+  "name": "Supabase & Gemini AI Studio Workspace",
+  "description": "Full-stack Supabase database manager, real-time data table explorer, SQL query runner, and AI-powered assistant powered by Gemini and Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
