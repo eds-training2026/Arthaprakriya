@@ -2,7 +2,13 @@ export const FIELD_LIMITS = {
   name: 200,
   email: 320,
   phone: 30,
+  city: 100,
+  state: 100,
+  qualification: 100,
+  source: 50,
+  experience: 500,
   message: 2000,
+  counsellorMessage: 1000,
 } as const;
 
 export interface EnquiryFormValues {
@@ -38,10 +44,10 @@ export function validateName(name: string): string | undefined {
   return undefined;
 }
 
-export function validateEmail(email: string): string | undefined {
+export function validateEmail(email: string, required = true): string | undefined {
   const trimmed = email.trim();
   if (!trimmed) {
-    return 'Email address is required.';
+    return required ? 'Email address is required.' : undefined;
   }
   if (trimmed.length > FIELD_LIMITS.email) {
     return `Email must be at most ${FIELD_LIMITS.email} characters.`;
@@ -67,13 +73,24 @@ export function validatePhone(phone: string): string | undefined {
   return undefined;
 }
 
-export function validateMessage(message: string, required: boolean): string | undefined {
+export function validateOptionalLength(
+  value: string,
+  maxLength: number,
+  label: string
+): string | undefined {
+  if (value.trim().length > maxLength) {
+    return `${label} must be at most ${maxLength} characters.`;
+  }
+  return undefined;
+}
+
+export function validateMessage(message: string, required: boolean, max: number = FIELD_LIMITS.message): string | undefined {
   const trimmed = message.trim();
   if (required && !trimmed) {
     return 'Message is required.';
   }
-  if (message.length > FIELD_LIMITS.message) {
-    return `Message must be at most ${FIELD_LIMITS.message} characters.`;
+  if (message.length > max) {
+    return `Message must be at most ${max} characters.`;
   }
   return undefined;
 }
@@ -81,7 +98,7 @@ export function validateMessage(message: string, required: boolean): string | un
 export function validateEnquiryForm(values: EnquiryFormValues): EnquiryFormErrors {
   const errors: EnquiryFormErrors = {};
   const nameErr = validateName(values.name);
-  const emailErr = validateEmail(values.email);
+  const emailErr = validateEmail(values.email, true);
   const phoneErr = validatePhone(values.phone);
   const messageErr = validateMessage(values.message, true);
 

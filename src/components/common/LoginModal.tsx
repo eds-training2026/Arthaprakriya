@@ -72,7 +72,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         <div className="border-b border-[#E5E7EB] pb-4 pr-10">
           <span className="eyebrow text-xs uppercase tracking-[0.12em] block mb-1">
-            Student Access
+            Account Access
           </span>
           <h2 id="login-modal-title" className="text-xl font-bold text-[#000000] tracking-tight">
             {title}
@@ -106,7 +106,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@example.com"
+                placeholder="you@example.com"
                 className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#E5E7EB] pl-10 pr-4 py-2.5 text-sm text-[#000000] placeholder:text-[#6B7280] focus:outline-none focus:border-[#000000]"
               />
             </div>

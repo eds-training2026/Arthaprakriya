@@ -2,34 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { EnquiryForm } from '../components/forms/EnquiryForm';
 import { CallbackRequestForm } from '../components/forms/CallbackRequestForm';
-
-const SETTINGS_STORAGE_KEY = 'arthaprakriya_site_settings';
-
-function readPublicSiteInfo() {
-  try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        supportEmail: parsed.supportEmail || 'support@arthaprakriya.com',
-        officeAddress: parsed.officeAddress || 'Academic Counseling Desk · Online & Pan-India Support',
-      };
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return {
-    supportEmail: 'support@arthaprakriya.com',
-    officeAddress: 'Academic Counseling Desk · Online & Pan-India Support',
-  };
-}
+import { isValidEmail, isValidPhone, useSiteSettings } from '../hooks/useSiteSettings';
 
 export const Contact: React.FC = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const collegeId = searchParams.get('collegeId') || '';
   const courseId = searchParams.get('courseId') || '';
-  const siteInfo = readPublicSiteInfo();
+  const { settings } = useSiteSettings();
 
   const [activeTab, setActiveTab] = useState<'enquiry' | 'callback'>(
     location.hash === '#callback' && !collegeId && !courseId ? 'callback' : 'enquiry'
@@ -41,6 +21,10 @@ export const Contact: React.FC = () => {
     }
   }, [location.hash, collegeId, courseId]);
 
+  const hasValidEmail = isValidEmail(settings.support_email);
+  const hasValidPhone = isValidPhone(settings.support_phone);
+  const cleanPhone = (settings.support_phone || '').replace(/\s+/g, '');
+
   return (
     <div className="bg-white text-black">
       {/* Header & Direct Info */}
@@ -49,21 +33,34 @@ export const Contact: React.FC = () => {
           <span className="eyebrow text-xs uppercase tracking-wider">Admissions &amp; Support Desk</span>
           <h1>We&apos;re Here to Help You Succeed</h1>
           <p className="lead max-w-2xl">
-            Have questions about partner colleges, online courses, or admissions? Submit a detailed enquiry or request a quick callback from our academic advisors.
+            Have questions about partner colleges, degree programs, or admissions? Submit a detailed enquiry or request a quick callback from our academic advisors.
           </p>
         </div>
 
         <aside className="col-span-12 md:col-span-4 bg-[#F5F5F5] border border-[#E5E7EB] p-6 flex flex-col gap-3 text-xs">
-          <div>
-            <span className="text-[#4B5563] block">Email</span>
-            <a
-              href={`mailto:${siteInfo.supportEmail}`}
-              className="font-bold text-black underline underline-offset-4 hover:text-[#DC2626]"
-            >
-              {siteInfo.supportEmail}
-            </a>
-          </div>
-          <div className="pt-2 border-t border-[#E5E7EB]">
+          {hasValidEmail && (
+            <div>
+              <span className="text-[#4B5563] block">Support Email</span>
+              <a
+                href={`mailto:${settings.support_email}`}
+                className="font-bold text-black underline underline-offset-4 hover:text-[#DC2626] break-all"
+              >
+                {settings.support_email}
+              </a>
+            </div>
+          )}
+          {hasValidPhone && (
+            <div className={hasValidEmail ? 'pt-2 border-t border-[#E5E7EB]' : ''}>
+              <span className="text-[#4B5563] block">Support Phone</span>
+              <a
+                href={`tel:${cleanPhone}`}
+                className="font-bold text-black underline underline-offset-4 hover:text-[#DC2626] tabular-nums"
+              >
+                {settings.support_phone}
+              </a>
+            </div>
+          )}
+          <div className={hasValidEmail || hasValidPhone ? 'pt-2 border-t border-[#E5E7EB]' : ''}>
             <span className="text-[#4B5563] block">Counseling Hours</span>
             <span className="font-bold text-black tabular-nums">Mon–Sat · 9:30 AM – 6:30 PM IST</span>
           </div>
@@ -73,7 +70,7 @@ export const Contact: React.FC = () => {
           </div>
           <div className="pt-2 border-t border-[#E5E7EB]">
             <span className="text-[#4B5563] block">Support Mode</span>
-            <span className="font-bold text-black">{siteInfo.officeAddress}</span>
+            <span className="font-bold text-black">{settings.office_address}</span>
           </div>
         </aside>
       </section>
@@ -149,7 +146,7 @@ export const Contact: React.FC = () => {
               <div>
                 <strong className="text-black block">1-on-1 Guidance Call</strong>
                 <span className="text-[#4B5563] leading-relaxed">
-                  Get clear answers on admissions, scholarships, or online cohort enrollment in a 15-minute call.
+                  Get clear answers on college admissions, entrance exams, scholarships, and seat allotment in a 15-minute call.
                 </span>
               </div>
             </li>

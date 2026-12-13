@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Bookmark,
-  BookOpen,
   MessageSquare,
   Bell,
   Settings,
@@ -13,6 +12,8 @@ import {
   AlertTriangle,
   Save,
   ArrowRight,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -22,6 +23,7 @@ export const StudentDashboardLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [checkingProfile, setCheckingProfile] = useState(true);
   const [profileIncomplete, setProfileIncomplete] = useState(false);
   const [missingFields, setMissingFields] = useState<string[]>([]);
@@ -31,6 +33,26 @@ export const StudentDashboardLayout: React.FC = () => {
   const [interest, setInterest] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('ap_welcome_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -136,36 +158,50 @@ export const StudentDashboardLayout: React.FC = () => {
   };
 
   const handleSignOut = async () => {
+    setMobileMenuOpen(false);
     await signOut();
     navigate('/');
   };
 
   const navItems = [
-    { label: 'Overview', path: '/dashboard', icon: Home },
-    { label: 'Saved Colleges', path: '/dashboard/saved-colleges', icon: Bookmark },
-    { label: 'Saved Courses', path: '/dashboard/saved-courses', icon: BookOpen },
     { label: 'My Enquiries', path: '/dashboard/enquiries', icon: MessageSquare },
     { label: 'Notifications', path: '/dashboard/notifications', icon: Bell },
-    { label: 'Profile Settings', path: '/dashboard/profile', icon: Settings },
+    { label: 'Saved Colleges', path: '/dashboard/saved-colleges', icon: Bookmark },
+    { label: 'Profile', path: '/dashboard/profile', icon: Settings },
   ];
 
+  const activeNavLabel = navItems.find((item) => item.path === location.pathname)?.label || 'Portal';
   const showProfilePopup = !checkingProfile && profileIncomplete && location.pathname !== '/dashboard/profile';
+  const displayName =
+    fullName.trim() ||
+    (user?.user_metadata?.full_name as string | undefined)?.trim() ||
+    user?.email?.split('@')[0] ||
+    'User';
+
+  const handleDismissWelcome = () => {
+    setShowWelcome(false);
+    try {
+      sessionStorage.setItem('ap_welcome_dismissed', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#000000] flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-[#F5F5F5] border-r border-[#E5E7EB] hidden md:flex flex-col shrink-0">
-        <div className="h-20 px-6 flex items-center gap-3 border-b border-[#E5E7EB] bg-[#FFFFFF]">
+    <div className="min-h-dvh md:h-dvh md:overflow-hidden bg-[#FFFFFF] text-[#000000] flex">
+      {/* Desktop Sidebar */}
+      <aside className="w-64 h-full bg-[#F5F5F5] border-r border-[#E5E7EB] hidden md:flex flex-col shrink-0">
+        <div className="h-20 shrink-0 px-6 flex items-center gap-3 border-b border-[#E5E7EB] bg-[#FFFFFF]">
           <div className="w-9 h-9 bg-[#000000] text-[#FFFFFF] flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <span className="text-sm font-bold text-[#000000] block leading-tight">Student Portal</span>
+            <span className="text-sm font-bold text-[#000000] block leading-tight">Portal</span>
             <span className="text-[11px] text-[#DC2626] font-medium uppercase tracking-[0.1em]">Arthaprakriya</span>
           </div>
         </div>
 
-        <nav aria-label="Student portal navigation" className="flex-1 p-5 space-y-1">
+        <nav aria-label="Portal navigation" className="flex-1 p-5 space-y-1 overflow-y-auto">
           <div className="text-[11px] font-semibold text-[#4B5563] uppercase tracking-[0.12em] mb-3 px-3">
             Navigation
           </div>
@@ -189,14 +225,14 @@ export const StudentDashboardLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="p-5 border-t border-[#E5E7EB] bg-[#FFFFFF] flex flex-col gap-4">
+        <div className="p-5 shrink-0 border-t border-[#E5E7EB] bg-[#FFFFFF] flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-[#000000] text-[#FFFFFF] flex items-center justify-center font-bold text-xs shrink-0">
-              {user?.email?.[0].toUpperCase() || 'S'}
+              {displayName[0]?.toUpperCase() || 'U'}
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-xs font-semibold text-[#000000] truncate">{user?.email}</div>
-              <div className="text-[11px] text-[#4B5563]">Student Account</div>
+              <div className="text-[11px] text-[#4B5563]">User Account</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -221,9 +257,9 @@ export const StudentDashboardLayout: React.FC = () => {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 px-4 sm:px-8 border-b border-[#E5E7EB] bg-[#FFFFFF] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 md:hidden">
+      <div className="flex-1 flex flex-col min-w-0 md:h-full md:overflow-hidden relative">
+        <header className="fixed top-0 inset-x-0 md:static h-16 md:h-20 shrink-0 px-3 sm:px-8 border-b border-[#E5E7EB] bg-[#FFFFFF] flex items-center justify-between gap-3 z-40">
+          <div className="flex items-center gap-2.5 md:hidden min-w-0">
             <Link
               to="/"
               aria-label="Go to Arthaprakriya home"
@@ -231,62 +267,145 @@ export const StudentDashboardLayout: React.FC = () => {
             >
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </Link>
-            <span className="font-bold text-[#000000] text-sm tracking-tight">Student Portal</span>
+            <div className="min-w-0">
+              <span className="font-bold text-[#000000] text-sm tracking-tight block truncate">
+                {activeNavLabel}
+              </span>
+              <span className="text-[10px] text-[#DC2626] font-semibold uppercase tracking-[0.08em] block truncate">
+                Portal
+              </span>
+            </div>
           </div>
-          <div className="hidden md:flex items-center gap-3">
+
+          <div className="hidden md:flex items-center gap-3 min-w-0">
             <span className="eyebrow text-xs uppercase tracking-[0.12em]">Arthaprakriya</span>
             <span className="text-[#E5E7EB]">/</span>
-            <span className="text-sm font-bold text-[#000000]">Student Dashboard</span>
+            <span className="text-sm font-bold text-[#000000] truncate">{activeNavLabel}</span>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden sm:inline text-xs font-medium text-[#4B5563] truncate max-w-[200px]">
+              Welcome, <strong className="text-[#000000] font-semibold">{displayName}</strong>
+            </span>
             {role === 'admin' && (
               <Link
                 to="/admin"
-                className="min-h-[40px] px-3.5 py-2 text-xs font-medium bg-[#000000] text-[#FFFFFF] hover:bg-[#DC2626] transition-colors flex items-center gap-1.5"
+                className="min-h-[40px] px-3 sm:px-3.5 py-2 text-xs font-medium bg-[#000000] text-[#FFFFFF] hover:bg-[#DC2626] transition-colors flex items-center gap-1.5"
               >
                 <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Admin</span>
+                <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
-            <Link
-              to="/"
-              className="md:hidden min-h-[40px] px-3 py-2 text-xs font-medium border border-[#000000] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center"
-            >
-              Site
-            </Link>
             <button
               type="button"
-              onClick={handleSignOut}
-              aria-label="Sign out"
-              className="md:hidden min-h-[40px] min-w-[40px] p-2 border border-[#E5E7EB] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden min-h-[44px] min-w-[44px] p-2 border border-[#000000] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
             >
-              <LogOut className="w-4 h-4" aria-hidden="true" />
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </header>
+        <div className="h-16 md:hidden shrink-0" aria-hidden="true" />
 
-        {/* Mobile Navigation Bar */}
-        <nav aria-label="Student mobile navigation" className="flex md:hidden items-center gap-1.5 overflow-x-auto p-3 bg-[#F5F5F5] border-b border-[#E5E7EB]">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`min-h-[40px] px-3.5 py-2 text-xs font-medium whitespace-nowrap flex items-center border transition-colors ${
-                  isActive
-                    ? 'bg-[#000000] text-[#FFFFFF] border-[#000000]'
-                    : 'bg-[#FFFFFF] text-[#000000] border-[#E5E7EB] hover:border-[#000000]'
-                }`}
+        {/* Mobile 3-Bar Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-black/50 flex flex-col">
+            <nav
+              aria-label="Portal mobile navigation"
+              className="bg-[#F5F5F5] border-b-2 border-[#000000] p-4 flex flex-col gap-3 max-h-full overflow-y-auto"
+            >
+              <div className="flex items-center gap-3 p-3 bg-[#FFFFFF] border border-[#E5E7EB]">
+                <div className="w-9 h-9 bg-[#000000] text-[#FFFFFF] flex items-center justify-center font-bold text-xs shrink-0">
+                  {displayName[0]?.toUpperCase() || 'U'}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-semibold text-[#000000] truncate">{user?.email}</div>
+                  <div className="text-[11px] text-[#4B5563]">User Account</div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname === item.path;
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`min-h-[44px] px-4 py-2.5 text-xs font-medium flex items-center gap-3 border transition-colors ${
+                        isActive
+                          ? 'bg-[#000000] text-[#FFFFFF] border-[#000000]'
+                          : 'bg-[#FFFFFF] text-[#000000] border-[#E5E7EB] hover:border-[#000000]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E7EB]">
+                <Link
+                  to="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] px-3 py-2 text-xs font-medium bg-[#FFFFFF] border border-[#000000] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Home className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Main Site</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="min-h-[44px] px-3 py-2 text-xs font-medium bg-[#000000] border border-[#000000] text-[#FFFFFF] hover:bg-[#DC2626] hover:border-[#DC2626] flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </nav>
+            <button
+              type="button"
+              aria-label="Close navigation menu backdrop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex-1 w-full cursor-default"
+            />
+          </div>
+        )}
+
+        <main className="flex-1 min-h-0 p-4 sm:p-8 lg:p-10 md:overflow-y-auto overflow-x-hidden bg-[#FFFFFF]">
+          <div className="max-w-6xl mx-auto min-w-0 flex flex-col gap-6">
+            {showWelcome && (
+              <div
+                role="status"
+                className="bg-[#F5F5F5] border-2 border-[#000000] px-4 py-3.5 sm:px-5 sm:py-4 flex items-start justify-between gap-4"
               >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <main className="flex-1 p-4 sm:p-8 lg:p-10 overflow-y-auto bg-[#FFFFFF]">
-          <div className="max-w-6xl mx-auto">
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="eyebrow text-[11px] uppercase tracking-[0.12em]">Welcome</span>
+                  <p className="text-sm sm:text-base font-bold text-[#000000]">
+                    Welcome back, {displayName}!
+                  </p>
+                  <p className="text-xs text-[#4B5563]">
+                    You are signed in to your Arthaprakriya portal. Manage your enquiries, notifications, saved colleges, and profile here.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDismissWelcome}
+                  aria-label="Dismiss welcome message"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center text-[#000000] hover:bg-[#FFFFFF] hover:text-[#DC2626] border border-transparent hover:border-[#E5E7EB] transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <Outlet />
           </div>
         </main>
@@ -392,7 +511,7 @@ export const StudentDashboardLayout: React.FC = () => {
                   className="button button--outline min-h-[44px] px-4 py-2.5 text-xs flex items-center justify-center gap-2"
                 >
                   <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Open Profile Settings</span>
+                  <span>Open Profile</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
 

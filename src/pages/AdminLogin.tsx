@@ -33,7 +33,7 @@ export const AdminLogin: React.FC = () => {
 
       navigate('/admin', { replace: true });
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in to admin portal.');
+      setError(err.message || 'Failed to sign in to admin.');
     } finally {
       setLoading(false);
     }
@@ -104,13 +104,13 @@ export const AdminLogin: React.FC = () => {
         className="button w-full min-h-[44px] text-sm flex items-center justify-center gap-2 mt-1 disabled:opacity-50"
       >
         <Shield className="w-4 h-4" aria-hidden="true" />
-        <span>{loading ? 'Verifying Admin...' : 'Sign In to Admin Portal'}</span>
+        <span>{loading ? 'Verifying Admin...' : 'Sign In'}</span>
       </button>
 
       <div className="text-center text-xs text-[#4B5563] pt-3 border-t border-[#E5E7EB]">
-        Student account?{' '}
+        User account?{' '}
         <Link to="/login" className="text-[#000000] font-semibold underline hover:text-[#DC2626]">
-          Go to Student Login
+          Go to Login
         </Link>
       </div>
     </form>

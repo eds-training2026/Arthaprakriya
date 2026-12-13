@@ -19,24 +19,19 @@ export async function uploadFileToSupabase(file: File, bucketName: string): Prom
   const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
   const filePath = `${fileName}`;
 
-  try {
-    const { error: uploadError } = await supabase.storage
-      .from(bucketName)
-      .upload(filePath, file, { upsert: true });
+  const { error: uploadError } = await supabase.storage
+    .from(bucketName)
+    .upload(filePath, file, { upsert: true });
 
-    if (uploadError) {
-      console.warn('Storage upload error (falling back to object URL):', uploadError.message);
-      // Fallback local object URL if bucket is not yet provisioned in Supabase
-      return URL.createObjectURL(file);
-    }
-
-    const { data } = supabase.storage
-      .from(bucketName)
-      .getPublicUrl(filePath);
-
-    return data.publicUrl;
-  } catch (err: any) {
-    console.warn('Storage error, using local fallback:', err.message);
-    return URL.createObjectURL(file);
+  if (uploadError) {
+    throw new Error(
+      `Upload to "${bucketName}" failed: ${uploadError.message}. Ensure the storage bucket exists and allows uploads.`
+    );
   }
+
+  const { data } = supabase.storage
+    .from(bucketName)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
 }

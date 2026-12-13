@@ -9,11 +9,6 @@ interface CollegeOption {
   name: string;
 }
 
-interface CourseOption {
-  id: string;
-  title: string;
-}
-
 interface EnquiryFormProps {
   defaultCollegeId?: string;
   defaultCourseId?: string;
@@ -33,7 +28,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   const [message, setMessage] = useState('');
 
   const [colleges, setColleges] = useState<CollegeOption[]>([]);
-  const [courses, setCourses] = useState<CourseOption[]>([]);
+  const [programsList, setProgramsList] = useState<{ id: string; name: string; category: string }[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
 
   const [errors, setErrors] = useState<EnquiryFormErrors>({});
@@ -61,9 +56,13 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     async function loadOptions() {
       try {
         setOptionsLoading(true);
-        const [colRes, crsRes] = await Promise.all([
+        const [colRes, progRes] = await Promise.all([
           supabase.from('colleges').select('id, name, is_published').order('name', { ascending: true }),
-          supabase.from('courses').select('id, title, is_published').order('title', { ascending: true }),
+          supabase
+            .from('programs')
+            .select('id, name, category')
+            .eq('is_published', true)
+            .order('sort_order', { ascending: true }),
         ]);
 
         if (!active) return;
@@ -75,15 +74,17 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               .map((c: any) => ({ id: String(c.id), name: c.name }))
           );
         }
-        if (!crsRes.error && crsRes.data) {
-          setCourses(
-            crsRes.data
-              .filter((c: any) => c.is_published !== false)
-              .map((c: any) => ({ id: String(c.id), title: c.title }))
+        if (!progRes.error && progRes.data) {
+          setProgramsList(
+            progRes.data.map((p: any) => ({
+              id: String(p.id),
+              name: p.name,
+              category: p.category || '',
+            }))
           );
         }
       } catch (err) {
-        console.warn('Could not load college/course options:', err);
+        console.warn('Could not load college/program options:', err);
       } finally {
         if (active) setOptionsLoading(false);
       }
@@ -122,7 +123,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         phone: phone.trim(),
         message: message.trim(),
         college_id: collegeId ? collegeId : null,
-        course_id: courseId ? courseId : null,
+        qualification: courseId ? courseId : null,
         user_id: user?.id ?? null,
         status: 'new',
       };
@@ -290,7 +291,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="enquiry-course" className="text-xs font-medium text-black">
-            Course (Optional)
+            Degree Program (Optional)
           </label>
           <select
             id="enquiry-course"
@@ -299,12 +300,26 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             disabled={optionsLoading}
             className="bg-white border border-[#E5E7EB] px-3.5 py-2.5 text-sm text-black focus:outline-none focus:border-black disabled:opacity-60 min-h-[44px]"
           >
-            <option value="">-- Any Course --</option>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
+            <option value="">-- Any Program --</option>
+            {programsList.length > 0 ? (
+              programsList.map((p) => (
+                <option key={p.id} value={p.name}>
+                  {p.name} ({p.category})
+                </option>
+              ))
+            ) : (
+              <>
+                <option value="B.Tech">B.Tech (Engineering)</option>
+                <option value="M.Tech">M.Tech (Engineering)</option>
+                <option value="MBA">MBA (Management)</option>
+                <option value="BBA">BBA (Management)</option>
+                <option value="MBBS">MBBS (Medical)</option>
+                <option value="BDS">BDS (Medical)</option>
+                <option value="BAMS">BAMS (Medical)</option>
+                <option value="B.Pharm">B.Pharm (Pharmacy)</option>
+                <option value="D.Pharm">D.Pharm (Pharmacy)</option>
+              </>
+            )}
           </select>
         </div>
       </div>

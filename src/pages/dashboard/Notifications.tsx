@@ -22,44 +22,15 @@ export const Notifications: React.FC = () => {
           supabase.from('notification_reads').select('notification_id').eq('user_id', user.id),
         ]);
 
-        const notifs =
-          notifsRes.data && notifsRes.data.length > 0
-            ? notifsRes.data
-            : [
-                {
-                  id: 1,
-                  title: 'Scholarship Application Deadline Extended',
-                  body: 'The deadline for Fall 2026 scholarship applications has been extended to April 15th.',
-                  created_at: '2026-03-01T10:00:00Z',
-                },
-                {
-                  id: 2,
-                  title: 'New Partner University Added',
-                  body: 'Zurich Polytechnic Academy is now open for international admissions applications.',
-                  created_at: '2026-02-25T11:00:00Z',
-                },
-              ];
+        if (notifsRes.error) throw notifsRes.error;
 
         const readSet = new Set(readsRes.data?.map((r) => r.notification_id) || []);
 
-        setNotifications(notifs);
+        setNotifications(notifsRes.data || []);
         setReadIds(readSet);
       } catch (err: any) {
-        console.warn('Notifications fetch warning:', err.message);
-        setNotifications([
-          {
-            id: 1,
-            title: 'Scholarship Application Deadline Extended',
-            body: 'The deadline for Fall 2026 scholarship applications has been extended to April 15th.',
-            created_at: '2026-03-01T10:00:00Z',
-          },
-          {
-            id: 2,
-            title: 'New Partner University Added',
-            body: 'Zurich Polytechnic Academy is now open for international admissions applications.',
-            created_at: '2026-02-25T11:00:00Z',
-          },
-        ]);
+        setError(err.message || 'Could not load notifications.');
+        setNotifications([]);
       } finally {
         setLoading(false);
       }
@@ -70,15 +41,17 @@ export const Notifications: React.FC = () => {
   const handleMarkAsRead = async (notificationId: string | number) => {
     if (!user || readIds.has(notificationId)) return;
     try {
-      await supabase.from('notification_reads').insert({
+      const { error: readErr } = await supabase.from('notification_reads').insert({
         user_id: user.id,
         notification_id: notificationId,
         read_at: new Date().toISOString(),
       });
+      if (readErr && readErr.code !== '23505') {
+        throw readErr;
+      }
       setReadIds((prev) => new Set([...prev, notificationId]));
     } catch (err: any) {
-      console.warn('Mark as read error:', err.message);
-      setReadIds((prev) => new Set([...prev, notificationId]));
+      setError(err.message || 'Could not mark notification as read.');
     }
   };
 
@@ -128,28 +101,28 @@ export const Notifications: React.FC = () => {
             return (
               <div
                 key={notif.id}
-                className={`border p-6 flex flex-col gap-3 transition-colors ${
+                className={`border p-4 sm:p-6 flex flex-col gap-3 min-w-0 transition-colors ${
                   isRead ? 'bg-[#FFFFFF] border-[#E5E7EB]' : 'bg-[#F5F5F5] border-[#000000]'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    {!isRead && <span className="w-2.5 h-2.5 bg-[#DC2626] shrink-0" aria-label="Unread" />}
-                    <h2 className="font-bold text-[#000000] text-base">{notif.title}</h2>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    {!isRead && <span className="w-2.5 h-2.5 bg-[#DC2626] shrink-0 mt-1.5" aria-label="Unread" />}
+                    <h2 className="font-bold text-[#000000] text-base min-w-0 break-words">{notif.title}</h2>
                   </div>
-                  <span className="text-xs text-[#4B5563] tabular-nums">
+                  <span className="text-xs text-[#4B5563] tabular-nums shrink-0">
                     {new Date(notif.created_at || Date.now()).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="text-sm text-[#000000] leading-relaxed">{notif.body || notif.message}</p>
+                <p className="text-sm text-[#000000] leading-relaxed break-words">{notif.body || notif.message}</p>
                 {!isRead && (
                   <div className="flex justify-end pt-2 border-t border-[#E5E7EB]">
                     <button
                       type="button"
                       onClick={() => handleMarkAsRead(notif.id)}
-                      className="min-h-[36px] text-xs text-[#000000] font-semibold hover:text-[#DC2626] flex items-center gap-1.5 transition-colors"
+                      className="min-h-[44px] px-2 text-xs text-[#000000] font-semibold hover:text-[#DC2626] flex items-center gap-1.5 transition-colors"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>Mark as read</span>
                     </button>
                   </div>

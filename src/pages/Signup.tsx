@@ -65,7 +65,7 @@ export const Signup: React.FC = () => {
   return (
     <form onSubmit={handleSignup} className="flex flex-col gap-5">
       <div className="border-b border-[#E5E7EB] pb-4">
-        <span className="eyebrow text-xs uppercase tracking-[0.12em] block mb-1">Student Registration</span>
+        <span className="eyebrow text-xs uppercase tracking-[0.12em] block mb-1">Account Registration</span>
         <h2 className="text-xl font-bold text-[#000000] tracking-tight">Create your account</h2>
       </div>
 
@@ -119,7 +119,7 @@ export const Signup: React.FC = () => {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="student@example.com"
+            placeholder="you@example.com"
             className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#E5E7EB] pl-10 pr-4 py-2.5 text-sm text-[#000000] placeholder:text-[#6B7280] focus:outline-none focus:border-[#000000]"
           />
         </div>

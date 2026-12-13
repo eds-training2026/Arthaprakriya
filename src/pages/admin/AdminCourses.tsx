@@ -249,14 +249,14 @@ export const AdminCourses: React.FC = () => {
   return (
     <div className="flex flex-col gap-8">
       <div className="border-b border-[#E5E7EB] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <span className="eyebrow text-xs uppercase tracking-[0.12em]">Management</span>
-          <h1 className="text-3xl font-bold text-[#000000] tracking-tight mt-1">Courses Catalog</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#000000] tracking-tight mt-1 break-words">Courses Catalog</h1>
         </div>
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="button min-h-[44px] text-xs flex items-center gap-2 w-fit"
+          className="button min-h-[44px] text-xs flex items-center justify-center gap-2 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Add New Course</span>
@@ -277,7 +277,7 @@ export const AdminCourses: React.FC = () => {
         </div>
       )}
 
-      {/* Courses Table */}
+      {/* Courses List / Table */}
       <div className="bg-[#FFFFFF] border border-[#E5E7EB]">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
@@ -285,103 +285,194 @@ export const AdminCourses: React.FC = () => {
             <p className="text-xs text-[#4B5563]">Loading courses...</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F5F5F5] text-[#000000] uppercase tracking-[0.08em] text-[11px] font-semibold">
-                  <th className="px-6 py-4">Course Title</th>
-                  <th className="px-6 py-4">Duration</th>
-                  <th className="px-6 py-4">Level</th>
-                  <th className="px-6 py-4">Fee</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
-                {courses.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-[#4B5563]">
-                      No courses found.
-                    </td>
-                  </tr>
-                ) : (
-                  courses.map((c) => (
-                    <tr key={c.id} className="hover:bg-[#F5F5F5] transition-colors">
-                      <td className="px-6 py-4 font-semibold text-[#000000]">{c.title}</td>
-                      <td className="px-6 py-4 text-[#4B5563]">{c.duration || '-'}</td>
-                      <td className="px-6 py-4 text-[#4B5563]">{c.level || '-'}</td>
-                      <td className="px-6 py-4 text-[#000000] font-bold tabular-nums">
-                        {c.fee === 0 || c.fee === '0' ? 'Free' : c.fee != null ? `₹${c.fee}` : c.price || 'Free'}
-                      </td>
-                      <td className="px-6 py-4">
+          <>
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden divide-y divide-[#E5E7EB]">
+              {courses.length === 0 ? (
+                <div className="px-4 py-12 text-center text-xs text-[#4B5563]">
+                  No courses found.
+                </div>
+              ) : (
+                courses.map((c) => (
+                  <div key={c.id} className="p-4 flex flex-col gap-3 min-w-0">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <h2 className="font-semibold text-sm text-[#000000] break-words">{c.title}</h2>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+                        <span>{c.duration || '-'}</span>
+                        <span>·</span>
+                        <span>{c.level || '-'}</span>
+                        <span>·</span>
+                        <span className="text-[#000000] font-bold tabular-nums">
+                          {c.fee === 0 || c.fee === '0' ? 'Free' : c.fee != null ? `₹${c.fee}` : c.price || 'Free'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePublish(c.id, c.is_published)}
+                        className={`min-h-[44px] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors ${
+                          c.is_published !== false
+                            ? 'bg-[#000000] text-[#FFFFFF] border-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626]'
+                            : 'bg-[#FFFFFF] text-[#4B5563] border-[#E5E7EB] hover:border-[#000000] hover:text-[#000000]'
+                        }`}
+                      >
+                        {c.is_published !== false ? 'Published' : 'Draft'}
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => handleTogglePublish(c.id, c.is_published)}
-                          className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors ${
-                            c.is_published !== false
-                              ? 'bg-[#000000] text-[#FFFFFF] border-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626]'
-                              : 'bg-[#FFFFFF] text-[#4B5563] border-[#E5E7EB] hover:border-[#000000] hover:text-[#000000]'
-                          }`}
+                          onClick={() => handleOpenTopics(c.id)}
+                          aria-label={`Manage syllabus topics for ${c.title}`}
+                          className="min-h-[44px] min-w-[44px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                          title="Manage Syllabus Topics"
                         >
-                          {c.is_published !== false ? 'Published' : 'Draft'}
+                          <Layers className="w-4 h-4" aria-hidden="true" />
                         </button>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenTopics(c.id)}
-                            aria-label={`Manage syllabus topics for ${c.title}`}
-                            className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
-                            title="Manage Syllabus Topics"
-                          >
-                            <Layers className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(c)}
-                            aria-label={`Edit ${c.title}`}
-                            className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
-                            title="Edit Course"
-                          >
-                            <Edit3 className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          {confirmDeleteId === c.id ? (
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(c.id)}
-                                className="min-h-[36px] px-2.5 bg-[#DC2626] text-[#FFFFFF] text-[11px] font-semibold"
-                              >
-                                Confirm
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="min-h-[36px] px-2.5 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] text-[11px] font-semibold"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(c)}
+                          aria-label={`Edit ${c.title}`}
+                          className="min-h-[44px] min-w-[44px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                          title="Edit Course"
+                        >
+                          <Edit3 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                        {confirmDeleteId === c.id ? (
+                          <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              onClick={() => setConfirmDeleteId(c.id)}
-                              aria-label={`Delete ${c.title}`}
-                              className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
-                              title="Delete Course"
+                              onClick={() => handleDelete(c.id)}
+                              className="min-h-[44px] px-3 bg-[#DC2626] text-[#FFFFFF] text-xs font-semibold"
                             >
-                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                              Confirm
                             </button>
-                          )}
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-[44px] px-3 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] text-xs font-semibold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(c.id)}
+                            aria-label={`Delete ${c.title}`}
+                            className="min-h-[44px] min-w-[44px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                            title="Delete Course"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E5E7EB] bg-[#F5F5F5] text-[#000000] uppercase tracking-[0.08em] text-[11px] font-semibold">
+                    <th className="px-6 py-4">Course Title</th>
+                    <th className="px-6 py-4">Duration</th>
+                    <th className="px-6 py-4">Level</th>
+                    <th className="px-6 py-4">Fee</th>
+                    <th className="px-6 py-4">Status</th>
+                    <th className="px-6 py-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E7EB]">
+                  {courses.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-12 text-center text-[#4B5563]">
+                        No courses found.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ) : (
+                    courses.map((c) => (
+                      <tr key={c.id} className="hover:bg-[#F5F5F5] transition-colors">
+                        <td className="px-6 py-4 font-semibold text-[#000000]">{c.title}</td>
+                        <td className="px-6 py-4 text-[#4B5563]">{c.duration || '-'}</td>
+                        <td className="px-6 py-4 text-[#4B5563]">{c.level || '-'}</td>
+                        <td className="px-6 py-4 text-[#000000] font-bold tabular-nums">
+                          {c.fee === 0 || c.fee === '0' ? 'Free' : c.fee != null ? `₹${c.fee}` : c.price || 'Free'}
+                        </td>
+                        <td className="px-6 py-4">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePublish(c.id, c.is_published)}
+                            className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors ${
+                              c.is_published !== false
+                                ? 'bg-[#000000] text-[#FFFFFF] border-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626]'
+                                : 'bg-[#FFFFFF] text-[#4B5563] border-[#E5E7EB] hover:border-[#000000] hover:text-[#000000]'
+                            }`}
+                          >
+                            {c.is_published !== false ? 'Published' : 'Draft'}
+                          </button>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenTopics(c.id)}
+                              aria-label={`Manage syllabus topics for ${c.title}`}
+                              className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                              title="Manage Syllabus Topics"
+                            >
+                              <Layers className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(c)}
+                              aria-label={`Edit ${c.title}`}
+                              className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                              title="Edit Course"
+                            >
+                              <Edit3 className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                            {confirmDeleteId === c.id ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(c.id)}
+                                  className="min-h-[36px] px-2.5 bg-[#DC2626] text-[#FFFFFF] text-[11px] font-semibold"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="min-h-[36px] px-2.5 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] text-[11px] font-semibold"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(c.id)}
+                                aria-label={`Delete ${c.title}`}
+                                className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                                title="Delete Course"
+                              >
+                                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -391,9 +482,9 @@ export const AdminCourses: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="course-modal-title"
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/75 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
-          <div className="bg-[#FFFFFF] border-2 border-[#000000] max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-6 my-8">
+          <div className="bg-[#FFFFFF] border-2 border-[#000000] max-w-2xl w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-8 flex flex-col gap-5 sm:gap-6 my-auto">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
               <h2 id="course-modal-title" className="text-lg font-bold text-[#000000]">
                 {editingId ? 'Edit Course' : 'Add New Course'}
@@ -402,7 +493,7 @@ export const AdminCourses: React.FC = () => {
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close modal"
-                className="min-h-[36px] min-w-[36px] border border-[#E5E7EB] flex items-center justify-center text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors"
+                className="min-h-[44px] min-w-[44px] border border-[#E5E7EB] flex items-center justify-center text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -558,15 +649,15 @@ export const AdminCourses: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="button button--outline min-h-[44px] text-xs"
+                  className="button button--outline min-h-[44px] text-xs w-full sm:w-auto"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="button min-h-[44px] text-xs">
+                <button type="submit" className="button min-h-[44px] text-xs w-full sm:w-auto">
                   Save Course
                 </button>
               </div>
@@ -581,9 +672,9 @@ export const AdminCourses: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="topics-modal-title"
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
         >
-          <div className="bg-[#FFFFFF] border-2 border-[#000000] max-w-xl w-full p-6 sm:p-8 flex flex-col gap-6">
+          <div className="bg-[#FFFFFF] border-2 border-[#000000] max-w-xl w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-8 flex flex-col gap-5 sm:gap-6 my-auto">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
               <h2 id="topics-modal-title" className="text-base font-bold text-[#000000]">
                 Manage Course Syllabus Topics
@@ -592,7 +683,7 @@ export const AdminCourses: React.FC = () => {
                 type="button"
                 onClick={() => setIsTopicsModalOpen(false)}
                 aria-label="Close modal"
-                className="min-h-[36px] min-w-[36px] border border-[#E5E7EB] flex items-center justify-center text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors"
+                className="min-h-[44px] min-w-[44px] border border-[#E5E7EB] flex items-center justify-center text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -608,7 +699,7 @@ export const AdminCourses: React.FC = () => {
                   onChange={(e) => setNewTopicTitle(e.target.value)}
                   className="flex-1 min-h-[44px] bg-[#FFFFFF] border border-[#E5E7EB] px-3.5 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#000000]"
                 />
-                <button type="submit" className="button min-h-[44px] text-xs whitespace-nowrap">
+                <button type="submit" className="button min-h-[44px] text-xs whitespace-nowrap w-full sm:w-auto">
                   Add Topic
                 </button>
               </div>
@@ -623,10 +714,10 @@ export const AdminCourses: React.FC = () => {
                 topics.map((t, idx) => (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between p-3 bg-[#F5F5F5] border border-[#E5E7EB]"
+                    className="flex items-center justify-between gap-2 p-3 bg-[#F5F5F5] border border-[#E5E7EB]"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-[#DC2626] font-bold tabular-nums">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <span className="text-[#DC2626] font-bold tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, '0')}.
                       </span>
                       <span className="text-[#000000] font-medium truncate">{t.title}</span>
@@ -635,7 +726,7 @@ export const AdminCourses: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteTopic(t.id)}
                       aria-label={`Delete topic ${t.title}`}
-                      className="min-h-[36px] min-w-[36px] p-1.5 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center"
+                      className="min-h-[44px] min-w-[44px] p-1.5 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors flex items-center justify-center shrink-0"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>

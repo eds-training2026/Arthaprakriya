@@ -39,8 +39,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
+      if (event === 'SIGNED_IN') {
+        try {
+          sessionStorage.removeItem('ap_welcome_dismissed');
+        } catch {
+          // ignore storage errors
+        }
+      }
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -65,14 +72,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signIn = async (email: string, password: string) => {
+    try {
+      sessionStorage.removeItem('ap_welcome_dismissed');
+    } catch {
+      // ignore storage errors
+    }
     return await authService.login(email, password);
   };
 
   const signUp = async (name: string, email: string, password: string) => {
+    try {
+      sessionStorage.removeItem('ap_welcome_dismissed');
+    } catch {
+      // ignore storage errors
+    }
     return await authService.signup(name, email, password);
   };
 
   const signOut = async () => {
+    try {
+      sessionStorage.removeItem('ap_welcome_dismissed');
+    } catch {
+      // ignore storage errors
+    }
     await authService.logout();
     setRole(null);
   };

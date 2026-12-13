@@ -88,8 +88,8 @@ export const DashboardProfile: React.FC = () => {
     <div className="max-w-3xl flex flex-col gap-8">
       <div className="border-b border-[#E5E7EB] pb-6 flex flex-col gap-2">
         <span className="eyebrow text-xs uppercase tracking-[0.12em]">Account Settings</span>
-        <h1 className="text-3xl font-bold text-[#000000] tracking-tight">Student Profile</h1>
-        <p className="text-[#4B5563] text-sm">Update your personal consultancy profile information.</p>
+        <h1 className="text-3xl font-bold text-[#000000] tracking-tight">Profile</h1>
+        <p className="text-[#4B5563] text-sm">Update your personal profile information.</p>
       </div>
 
       <div className="bg-[#FFFFFF] border border-[#E5E7EB] p-6 sm:p-8">
@@ -137,7 +137,7 @@ export const DashboardProfile: React.FC = () => {
                 </span>
                 <div className="min-h-[44px] flex items-center gap-2.5 bg-[#F5F5F5] border border-[#E5E7EB] px-4 py-2.5 text-sm text-[#000000] font-medium">
                   <Shield className="w-4 h-4 text-[#DC2626] shrink-0" aria-hidden="true" />
-                  <span>Student</span>
+                  <span>User</span>
                 </div>
               </div>
             </div>
@@ -209,7 +209,7 @@ export const DashboardProfile: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="button min-h-[44px] text-xs flex items-center gap-2 disabled:opacity-50"
+                className="button min-h-[44px] w-full sm:w-auto text-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Save className="w-4 h-4" aria-hidden="true" />
                 <span>{saving ? 'Saving Changes...' : 'Save Profile Changes'}</span>

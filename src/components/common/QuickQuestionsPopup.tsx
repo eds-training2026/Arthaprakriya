@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabaseClient';
 interface QuizAnswers {
   background: string;
   interest: string;
-  goal: 'guidance' | 'courses' | 'both' | '';
+  goal: 'admissions' | 'exams' | 'both' | '';
   requirement: string;
 }
 
@@ -19,19 +19,19 @@ const QUESTIONS = [
     options: [
       { label: 'High School / 12th Grade', value: 'High School / 12th Grade' },
       { label: 'Undergraduate Student', value: 'Undergraduate Student' },
-      { label: 'Graduate / Working Professional', value: 'Graduate / Working Professional' },
+      { label: 'Graduate / MBA Aspirant', value: 'Graduate / MBA Aspirant' },
       { label: 'Entrance Exam Aspirant', value: 'Entrance Exam Aspirant' },
     ],
   },
   {
     key: 'interest' as const,
-    title: 'Field of Interest',
-    prompt: 'Which stream or domain excites you the most?',
+    title: 'Degree Stream',
+    prompt: 'Which degree stream are you targeting?',
     options: [
-      { label: 'Engineering & Technology', value: 'Engineering' },
-      { label: 'Management & Business', value: 'Management' },
-      { label: 'Medical & Healthcare', value: 'Medical' },
-      { label: 'Law, Arts & Sciences', value: 'Arts & Science' },
+      { label: 'Engineering (B.Tech, M.Tech)', value: 'Engineering' },
+      { label: 'Management (MBA, BBA)', value: 'Management' },
+      { label: 'Medical (MBBS, BDS, BAMS)', value: 'Medical' },
+      { label: 'Pharmacy (B.Pharm, D.Pharm)', value: 'Pharmacy' },
     ],
   },
   {
@@ -39,32 +39,21 @@ const QUESTIONS = [
     title: 'Your Primary Goal',
     prompt: 'What kind of support are you looking for right now?',
     options: [
-      { label: 'Education Guidance & Admissions', value: 'guidance' },
-      { label: 'Online Institute Courses', value: 'courses' },
-      { label: 'Both Guidance & Courses', value: 'both' },
+      { label: 'College Shortlisting & Admissions', value: 'admissions' },
+      { label: 'Entrance Exams & Mock GD/PI', value: 'exams' },
+      { label: 'Both Admissions & Exam Guidance', value: 'both' },
     ],
   },
   {
     key: 'requirement' as const,
-    title: 'Preferred Format',
+    title: 'Preferred Support',
     prompt: 'What matters most to you right now?',
     options: [
-      { label: '1-on-1 Advisor Counseling', value: '1-on-1 Advisor Counseling' },
-      { label: 'Flexible Online Learning', value: 'Flexible Online Learning' },
-      { label: 'Scholarships & Exam Prep', value: 'Scholarships & Exam Prep' },
+      { label: '1-on-1 Counsellor Guidance', value: '1-on-1 Counsellor Guidance' },
+      { label: 'Top Ranked & State-wise Colleges', value: 'Top Ranked & State-wise Colleges' },
+      { label: 'Fees, Placements & Scholarships', value: 'Fees, Placements & Scholarships' },
     ],
   },
-];
-
-const FALLBACK_COLLEGES = [
-  { id: '1', name: 'Stanford Institute of Technology', category: 'Engineering', city: 'Stanford', state: 'CA' },
-  { id: '2', name: 'Cambridge Global University', category: 'Medical', city: 'Cambridge', state: 'UK' },
-  { id: '3', name: 'Zurich Polytechnic Academy', category: 'Technology', city: 'Zurich', state: 'Switzerland' },
-];
-
-const FALLBACK_COURSES = [
-  { id: 'e3fd87b4-65a8-44df-858b-6a2be8e94dab', title: 'Career Guidance Foundation', category: 'Career Guidance', duration: '6 Weeks', level: 'Beginner', fee: 0 },
-  { id: 'ecf91ce1-88d7-4a98-8d37-2ebfe931077a', title: 'Entrance Exam Preparation Basics', category: 'Technology', duration: '8 Weeks', level: 'Intermediate', fee: 199 },
 ];
 
 const VISITOR_STORAGE_KEY = 'arthaprakriya_quick_quiz_visitor';
@@ -82,7 +71,6 @@ export const QuickQuestionsPopup: React.FC = () => {
     requirement: '',
   });
   const [recommendedColleges, setRecommendedColleges] = useState<any[]>([]);
-  const [recommendedCourses, setRecommendedCourses] = useState<any[]>([]);
 
   useEffect(() => {
     const handleOpenEvent = () => {
@@ -111,21 +99,14 @@ export const QuickQuestionsPopup: React.FC = () => {
     }
 
     try {
-      const [collegesRes, coursesRes] = await Promise.all([
-        supabase
-          .from('colleges')
-          .select('id, name, category, city, state, is_published')
-          .eq('is_published', true)
-          .limit(12),
-        supabase
-          .from('courses')
-          .select('id, title, category, duration, level, mode, fee, is_published')
-          .eq('is_published', true)
-          .limit(12),
-      ]);
+      const collegesRes = await supabase
+        .from('colleges')
+        .select('id, name, category, city, state, is_published')
+        .eq('is_published', true)
+        .limit(12);
 
-      const allColleges = collegesRes.data && collegesRes.data.length > 0 ? collegesRes.data : FALLBACK_COLLEGES;
-      const allCourses = coursesRes.data && coursesRes.data.length > 0 ? coursesRes.data : FALLBACK_COURSES;
+      if (collegesRes.error) throw collegesRes.error;
+      const allColleges = collegesRes.data || [];
 
       const interestLower = finalAnswers.interest.toLowerCase();
       const matchedColleges = allColleges.filter(
@@ -133,20 +114,9 @@ export const QuickQuestionsPopup: React.FC = () => {
           (c.category || '').toLowerCase().includes(interestLower) ||
           (c.name || '').toLowerCase().includes(interestLower)
       );
-      setRecommendedColleges((matchedColleges.length > 0 ? matchedColleges : allColleges).slice(0, 2));
-
-      const matchedCourses = allCourses.filter((c) => {
-        const cat = (c.category || '').toLowerCase();
-        const title = (c.title || '').toLowerCase();
-        if (interestLower.includes('engineering')) {
-          return cat.includes('tech') || cat.includes('engineering') || title.includes('cloud') || title.includes('ai') || title.includes('entrance');
-        }
-        return cat.includes(interestLower) || title.includes(interestLower);
-      });
-      setRecommendedCourses((matchedCourses.length > 0 ? matchedCourses : allCourses).slice(0, 2));
+      setRecommendedColleges((matchedColleges.length > 0 ? matchedColleges : allColleges).slice(0, 3));
     } catch {
-      setRecommendedColleges(FALLBACK_COLLEGES.slice(0, 2));
-      setRecommendedCourses(FALLBACK_COURSES.slice(0, 2));
+      setRecommendedColleges([]);
     } finally {
       setLoadingRecs(false);
     }
@@ -181,24 +151,20 @@ export const QuickQuestionsPopup: React.FC = () => {
   const currentSelected = answers[currentQuestion.key];
 
   const getPathHeadline = () => {
-    if (answers.goal === 'guidance') return `Education Guidance — ${answers.interest}`;
-    if (answers.goal === 'courses') return `Online Institute Track — ${answers.interest}`;
-    return `Guidance & Online Courses — ${answers.interest}`;
+    if (answers.goal === 'exams') return `Entrance Exams & Prep — ${answers.interest}`;
+    if (answers.goal === 'admissions') return `College Admissions — ${answers.interest}`;
+    return `Admissions & Exam Guidance — ${answers.interest}`;
   };
 
   const getNextSteps = () => {
     const steps: string[] = [];
-    if (answers.goal === 'guidance' || answers.goal === 'both') {
-      steps.push(`Review ${answers.interest} partner colleges and admission timelines.`);
+    if (answers.goal === 'admissions' || answers.goal === 'both') {
+      steps.push(`Compare top ${answers.interest} partner colleges, fees, and placement records.`);
     }
-    if (answers.goal === 'courses' || answers.goal === 'both') {
-      steps.push(`Inspect syllabus and fees for the matched ${answers.interest} courses.`);
+    if (answers.goal === 'exams' || answers.goal === 'both') {
+      steps.push(`Check upcoming ${answers.interest} exam dates, alerts, and mock GD/PI sessions.`);
     }
-    if (answers.requirement === 'Scholarships & Exam Prep') {
-      steps.push('Schedule a scholarship & entrance exam planning call.');
-    } else {
-      steps.push('Request a free 1-on-1 counselor callback or sign up to save matches.');
-    }
+    steps.push('Book a free 1-on-1 callback with a verified academic counsellor.');
     return steps;
   };
 
@@ -208,7 +174,6 @@ export const QuickQuestionsPopup: React.FC = () => {
       aria-label="Quick Education Guidance Quiz"
       className="fixed top-20 inset-x-4 sm:inset-x-auto sm:top-24 sm:right-6 z-40 sm:w-[390px] max-h-[calc(100vh-6.5rem)] overflow-y-auto bg-white border border-black p-5 sm:p-6 flex flex-col gap-4"
     >
-      {/* Top Header */}
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
         <div>
           <span className="eyebrow text-xs uppercase tracking-wider block">
@@ -228,7 +193,6 @@ export const QuickQuestionsPopup: React.FC = () => {
         </button>
       </div>
 
-      {/* Question View */}
       {!showResults ? (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-[#4B5563] leading-snug">{currentQuestion.prompt}</p>
@@ -287,7 +251,6 @@ export const QuickQuestionsPopup: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* Personalized Results View */
         <div className="flex flex-col gap-4">
           <div className="p-3.5 bg-[#F5F5F5] border border-[#E5E7EB] flex flex-col gap-1">
             <div className="text-xs font-bold text-black">{getPathHeadline()}</div>
@@ -302,33 +265,7 @@ export const QuickQuestionsPopup: React.FC = () => {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {(answers.goal === 'courses' || answers.goal === 'both') && recommendedCourses.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <span className="eyebrow text-[11px] uppercase tracking-wider">Recommended Courses</span>
-                  <div className="space-y-2">
-                    {recommendedCourses.map((course) => (
-                      <Link
-                        key={course.id}
-                        to={`/courses/${course.id}`}
-                        onClick={() => setIsOpen(false)}
-                        className="block p-3 bg-white border border-[#E5E7EB] hover:border-[#DC2626] transition-colors"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-black line-clamp-1">{course.title}</span>
-                          <span className="text-xs font-medium tabular-nums text-[#DC2626] shrink-0">
-                            {course.fee === 0 || course.fee === '0' ? 'Free' : course.fee != null ? `₹${course.fee}` : 'Free'}
-                          </span>
-                        </div>
-                        <div className="text-xs text-[#4B5563] mt-1">
-                          {course.duration || 'Flexible'} · {course.level || 'All Levels'} · {course.mode || 'Online'}
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {(answers.goal === 'guidance' || answers.goal === 'both') && recommendedColleges.length > 0 && (
+              {recommendedColleges.length > 0 && (
                 <div className="flex flex-col gap-1.5">
                   <span className="eyebrow text-[11px] uppercase tracking-wider">Recommended Colleges</span>
                   <div className="space-y-2">
@@ -367,11 +304,11 @@ export const QuickQuestionsPopup: React.FC = () => {
           <div className="flex flex-col gap-2 pt-2 border-t border-[#E5E7EB]">
             <div className="grid grid-cols-2 gap-2">
               <Link
-                to={answers.goal === 'courses' ? '/institute' : '/consultancy'}
+                to={`/colleges?category=${encodeURIComponent(answers.interest || '')}`}
                 onClick={() => setIsOpen(false)}
                 className="button text-xs py-2.5 px-3 min-h-[40px]"
               >
-                <span className="truncate">{answers.goal === 'courses' ? 'Online Institute' : 'View Guidance'}</span>
+                <span className="truncate">View Colleges</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </Link>
               <Link

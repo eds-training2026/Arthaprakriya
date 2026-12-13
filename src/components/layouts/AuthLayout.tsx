@@ -13,7 +13,7 @@ export const AuthLayout: React.FC = () => {
             Arthaprakriya
           </Link>
           <p className="text-sm text-[#4B5563]">
-            Access your academic portal and learning dashboard
+            Sign in to access your portal and profile
           </p>
         </div>
 

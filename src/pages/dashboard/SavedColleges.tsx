@@ -25,31 +25,8 @@ export const SavedColleges: React.FC = () => {
         if (error) throw error;
         setSavedItems(data || []);
       } catch (err: any) {
-        console.warn('Saved colleges fetch warning:', err.message);
-        setSavedItems([
-          {
-            college_id: '1',
-            colleges: {
-              id: '1',
-              name: 'Stanford Institute of Technology',
-              city: 'Stanford',
-              state: 'CA',
-              category: 'Engineering',
-              image_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60',
-            },
-          },
-          {
-            college_id: '2',
-            colleges: {
-              id: '2',
-              name: 'Cambridge Global University',
-              city: 'Cambridge',
-              state: 'UK',
-              category: 'Medical',
-              image_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60',
-            },
-          },
-        ]);
+        setError(err.message || 'Could not load saved colleges.');
+        setSavedItems([]);
       } finally {
         setLoading(false);
       }

@@ -25,23 +25,8 @@ export const MyEnquiries: React.FC = () => {
         if (error) throw error;
         setEnquiries(data || []);
       } catch (err: any) {
-        console.warn('Enquiries fetch warning:', err.message);
-        setEnquiries([
-          {
-            id: 1,
-            subject: 'Admission Query - Stanford Institute',
-            message: 'I would like to know scholarship availability for international engineering students.',
-            status: 'pending',
-            created_at: '2026-03-01T10:00:00Z',
-          },
-          {
-            id: 2,
-            subject: 'Course Enrollment Assistance',
-            message: 'Can I pay the tuition fee in installments for the Full-Stack Cloud Architecture course?',
-            status: 'resolved',
-            created_at: '2026-02-20T14:30:00Z',
-          },
-        ]);
+        setError(err.message || 'Could not load your enquiries.');
+        setEnquiries([]);
       } finally {
         setLoading(false);
       }
@@ -84,9 +69,9 @@ export const MyEnquiries: React.FC = () => {
       {!loading && enquiries.length > 0 && (
         <div className="space-y-4">
           {enquiries.map((enq) => (
-            <div key={enq.id} className="bg-[#FFFFFF] border border-[#E5E7EB] p-6 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-bold text-[#000000] text-base">{enq.name || enq.subject || 'Consultancy Enquiry'}</h2>
+            <div key={enq.id} className="bg-[#FFFFFF] border border-[#E5E7EB] p-4 sm:p-6 flex flex-col gap-3 min-w-0">
+              <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+                <h2 className="font-bold text-[#000000] text-base min-w-0 break-words">{enq.name || enq.subject || 'Consultancy Enquiry'}</h2>
                 <span
                   className={`text-[11px] px-3 py-1 font-semibold uppercase tracking-[0.08em] shrink-0 border ${
                     enq.status === 'resolved'
@@ -98,15 +83,15 @@ export const MyEnquiries: React.FC = () => {
                 </span>
               </div>
               {(enq.email || enq.phone) && (
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#4B5563]">
-                  {enq.email && <span>{enq.email}</span>}
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#4B5563]">
+                  {enq.email && <span className="break-all">{enq.email}</span>}
                   {enq.email && enq.phone && <span>·</span>}
                   {enq.phone && <span className="tabular-nums">{enq.phone}</span>}
                 </div>
               )}
-              <p className="text-sm text-[#000000] leading-relaxed">{enq.message}</p>
+              <p className="text-sm text-[#000000] leading-relaxed break-words">{enq.message}</p>
               <div className="flex items-center gap-2 text-xs text-[#4B5563] pt-3 border-t border-[#E5E7EB] tabular-nums">
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{new Date(enq.created_at || Date.now()).toLocaleDateString()}</span>
               </div>
             </div>
