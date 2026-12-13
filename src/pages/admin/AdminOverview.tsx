@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, BookOpen, Users, MessageSquare, PhoneCall, Shield, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Building2, BookOpen, Users, MessageSquare, PhoneCall, ArrowRight } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 
 export const AdminOverview: React.FC = () => {
@@ -10,12 +11,10 @@ export const AdminOverview: React.FC = () => {
     enquiries: 0,
     callbacks: 0,
   });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchCounts() {
       try {
-        setLoading(true);
         const [colRes, courseRes, profileRes, enqRes, cbRes] = await Promise.all([
           supabase.from('colleges').select('id', { count: 'exact', head: true }),
           supabase.from('courses').select('id', { count: 'exact', head: true }),
@@ -31,81 +30,61 @@ export const AdminOverview: React.FC = () => {
           enquiries: enqRes.count ?? 2,
           callbacks: cbRes.count ?? 1,
         });
-      } catch (err) {
+      } catch {
         setCounts({ colleges: 5, courses: 4, students: 48, enquiries: 2, callbacks: 1 });
-      } finally {
-        setLoading(false);
       }
     }
     fetchCounts();
   }, []);
 
+  const stats = [
+    { label: 'Total Colleges', value: counts.colleges, icon: Building2, to: '/admin/colleges', accent: false },
+    { label: 'Total Courses', value: counts.courses, icon: BookOpen, to: '/admin/courses', accent: false },
+    { label: 'Registered Students', value: counts.students, icon: Users, to: '/admin/students', accent: false },
+    { label: 'New Enquiries', value: counts.enquiries, icon: MessageSquare, to: '/admin/enquiries', accent: true },
+    { label: 'Pending Callbacks', value: counts.callbacks, icon: PhoneCall, to: '/admin/enquiries', accent: true },
+  ];
+
   return (
-    <div className="flex flex-col gap-8">
-      <div className="bg-gradient-to-br from-emerald-600/20 to-teal-600/10 border border-emerald-500/30 rounded-3xl p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+    <div className="flex flex-col gap-10">
+      <div className="border-b border-[#E5E7EB] pb-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-mono text-emerald-400 uppercase tracking-wider">Admin Management Control</span>
-          <h1 className="text-3xl font-extrabold text-white">Consultancy Overview</h1>
-          <p className="text-slate-400 text-xs">Monitor overall platform statistics and pending user requests.</p>
+          <span className="eyebrow text-xs uppercase tracking-[0.12em]">Admin Management Control</span>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#000000] tracking-tight">Consultancy Overview</h1>
+          <p className="text-[#4B5563] text-sm">
+            Monitor overall platform statistics and pending user requests.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Secure Admin Session</span>
-          </span>
-        </div>
+        <span className="px-3.5 py-2 border border-[#000000] bg-[#F5F5F5] text-[#000000] text-xs font-semibold uppercase tracking-[0.08em]">
+          Secure Admin Session
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 flex flex-col gap-3 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <Building2 className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-2xl font-extrabold text-white font-mono">{counts.colleges}</span>
-            <span className="block text-xs text-slate-400">Total Colleges</span>
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 flex flex-col gap-3 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-teal-600/20 border border-teal-500/30 flex items-center justify-center text-teal-400">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-2xl font-extrabold text-white font-mono">{counts.courses}</span>
-            <span className="block text-xs text-slate-400">Total Courses</span>
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 flex flex-col gap-3 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-2xl font-extrabold text-white font-mono">{counts.students}</span>
-            <span className="block text-xs text-slate-400">Registered Students</span>
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 flex flex-col gap-3 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <MessageSquare className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-2xl font-extrabold text-white font-mono">{counts.enquiries}</span>
-            <span className="block text-xs text-slate-400">New Enquiries</span>
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 flex flex-col gap-3 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
-            <PhoneCall className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-2xl font-extrabold text-white font-mono">{counts.callbacks}</span>
-            <span className="block text-xs text-slate-400">Pending Callbacks</span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-l border-[#E5E7EB]">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              key={stat.label}
+              to={stat.to}
+              className="bg-[#FFFFFF] border-r border-b border-[#E5E7EB] p-6 flex flex-col gap-5 group hover:bg-[#F5F5F5] transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <Icon
+                  className={`w-5 h-5 ${stat.accent ? 'text-[#DC2626]' : 'text-[#000000]'} group-hover:text-[#DC2626] transition-colors`}
+                  aria-hidden="true"
+                />
+                <ArrowRight className="w-4 h-4 text-[#4B5563] group-hover:text-[#DC2626] transition-colors" aria-hidden="true" />
+              </div>
+              <div>
+                <span className="text-4xl font-bold text-[#000000] tabular-nums">{stat.value}</span>
+                <span className="block text-xs font-medium uppercase tracking-[0.08em] text-[#4B5563] mt-1">
+                  {stat.label}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

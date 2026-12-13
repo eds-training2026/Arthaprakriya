@@ -16,6 +16,8 @@ import { StudentDashboardLayout } from './components/layouts/StudentDashboardLay
 
 import { Home } from './pages/Home';
 import { About } from './pages/About';
+import { Consultancy } from './pages/Consultancy';
+import { Institute } from './pages/Institute';
 import { Colleges } from './pages/Colleges';
 import { CollegeDetail } from './pages/CollegeDetail';
 import { Courses } from './pages/Courses';
@@ -23,6 +25,7 @@ import { CourseDetail } from './pages/CourseDetail';
 import { Contact } from './pages/Contact';
 import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
+import { AdminLogin } from './pages/AdminLogin';
 
 // Student Dashboard pages
 import { DashboardHome } from './pages/dashboard/DashboardHome';
@@ -39,6 +42,8 @@ import { AdminCourses } from './pages/admin/AdminCourses';
 import { AdminStudents } from './pages/admin/AdminStudents';
 import { AdminEnquiries } from './pages/admin/AdminEnquiries';
 import { AdminNotifications } from './pages/admin/AdminNotifications';
+import { AdminSettings } from './pages/admin/AdminSettings';
+import { FloatingContactButtons } from './components/common/FloatingContactButtons';
 
 export default function App() {
   return (
@@ -49,8 +54,10 @@ export default function App() {
           <Route element={<UserLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
+            <Route path="/consultancy" element={<Consultancy />} />
             <Route path="/colleges" element={<Colleges />} />
             <Route path="/colleges/:id" element={<CollegeDetail />} />
+            <Route path="/institute" element={<Institute />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:id" element={<CourseDetail />} />
             <Route path="/contact" element={<Contact />} />
@@ -72,6 +79,7 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
           </Route>
 
           {/* Admin Routes with AdminRoute guard and AdminLayout */}
@@ -83,9 +91,11 @@ export default function App() {
               <Route path="/admin/students" element={<AdminStudents />} />
               <Route path="/admin/enquiries" element={<AdminEnquiries />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
             </Route>
           </Route>
         </Routes>
+        <FloatingContactButtons />
       </AuthProvider>
     </BrowserRouter>
   );

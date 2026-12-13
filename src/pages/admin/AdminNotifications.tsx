@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Plus, Trash2, Check, RefreshCw, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Check, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 
@@ -9,6 +9,7 @@ export const AdminNotifications: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -29,7 +30,13 @@ export const AdminNotifications: React.FC = () => {
     } catch (err: any) {
       console.warn('Notifications fetch warning:', err.message);
       setNotifications([
-        { id: 1, title: 'Scholarship Deadline Extended', message: 'Applications extended to April 15th.', is_published: true, created_at: '2026-03-01T10:00:00Z' }
+        {
+          id: 1,
+          title: 'Scholarship Deadline Extended',
+          message: 'Applications extended to April 15th.',
+          is_published: true,
+          created_at: '2026-03-01T10:00:00Z',
+        },
       ]);
     } finally {
       setLoading(false);
@@ -45,12 +52,14 @@ export const AdminNotifications: React.FC = () => {
 
     try {
       setError(null);
-      const { error } = await supabase.from('notifications').insert([{
-        title,
-        message,
-        is_published: isPublished,
-        created_by: user?.id || 'admin'
-      }]);
+      const { error } = await supabase.from('notifications').insert([
+        {
+          title: title.trim(),
+          body: message.trim(),
+          is_published: isPublished,
+          created_by: user?.id ?? null,
+        },
+      ]);
 
       if (error) throw error;
       setSuccessMsg('Notification published successfully!');
@@ -66,94 +75,131 @@ export const AdminNotifications: React.FC = () => {
 
   const handleTogglePublish = async (id: string, currentStatus: boolean) => {
     try {
+      setError(null);
       await supabase.from('notifications').update({ is_published: !currentStatus }).eq('id', id);
-      setNotifications(notifications.map(n => n.id === id ? { ...n, is_published: !currentStatus } : n));
+      setNotifications(notifications.map((n) => (n.id === id ? { ...n, is_published: !currentStatus } : n)));
     } catch (err: any) {
-      alert('Failed to update status: ' + err.message);
+      setError('Failed to update status: ' + err.message);
     }
   };
 
-  const handleDelete = async (id: string, titleStr: string) => {
-    if (!window.confirm(`Delete notification "${titleStr}"?`)) return;
+  const handleDelete = async (id: string) => {
     try {
+      setError(null);
       await supabase.from('notifications').delete().eq('id', id);
-      setNotifications(notifications.filter(n => n.id !== id));
+      setConfirmDeleteId(null);
+      setNotifications(notifications.filter((n) => n.id !== id));
       setSuccessMsg('Notification deleted');
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      alert('Failed to delete: ' + err.message);
+      setError('Failed to delete: ' + err.message);
     }
   };
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#E5E7EB] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">Broadcasts</span>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">System Notifications</h1>
+          <span className="eyebrow text-xs uppercase tracking-[0.12em]">Broadcasts</span>
+          <h1 className="text-3xl font-bold text-[#000000] tracking-tight mt-1">System Notifications</h1>
         </div>
-        <button 
+        <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
-          className="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-2 w-fit"
+          className="button min-h-[44px] text-xs flex items-center gap-2 w-fit"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Create Notification</span>
         </button>
       </div>
 
       {successMsg && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-emerald-400 text-xs flex items-center gap-2">
-          <Check className="w-4 h-4" />
+        <div role="status" className="p-4 bg-[#F5F5F5] border border-[#000000] text-[#000000] text-xs font-medium flex items-center gap-2">
+          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-400 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
+        <div role="alert" className="p-4 bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-medium flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+      <div className="bg-[#FFFFFF] border border-[#E5E7EB]">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
-            <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin" />
-            <p className="text-xs text-slate-400 font-mono">Loading notifications...</p>
+            <RefreshCw className="w-6 h-6 text-[#000000] animate-spin" aria-hidden="true" />
+            <p className="text-xs text-[#4B5563]">Loading notifications...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-900 text-slate-400 font-mono uppercase tracking-wider text-[11px]">
+                <tr className="border-b border-[#E5E7EB] bg-[#F5F5F5] text-[#000000] uppercase tracking-[0.08em] text-[11px] font-semibold">
                   <th className="px-6 py-4">Title</th>
                   <th className="px-6 py-4">Message</th>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
+              <tbody className="divide-y divide-[#E5E7EB]">
                 {notifications.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center text-slate-500">No notifications found.</td>
+                    <td colSpan={4} className="px-6 py-12 text-center text-[#4B5563]">
+                      No notifications found.
+                    </td>
                   </tr>
                 ) : (
-                  notifications.map(n => (
-                    <tr key={n.id} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="px-6 py-4 font-semibold text-white">{n.title}</td>
-                      <td className="px-6 py-4 text-slate-300 truncate max-w-md">{n.message}</td>
+                  notifications.map((n) => (
+                    <tr key={n.id} className="hover:bg-[#F5F5F5] transition-colors">
+                      <td className="px-6 py-4 font-semibold text-[#000000]">{n.title}</td>
+                      <td className="px-6 py-4 text-[#4B5563] truncate max-w-md">{n.body || n.message}</td>
                       <td className="px-6 py-4">
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => handleTogglePublish(n.id, n.is_published)}
-                          className={`px-3 py-1 rounded-full text-[10px] font-semibold transition-colors ${n.is_published !== false ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-800 text-slate-400'}`}
+                          className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors ${
+                            n.is_published !== false
+                              ? 'bg-[#000000] text-[#FFFFFF] border-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626]'
+                              : 'bg-[#FFFFFF] text-[#4B5563] border-[#E5E7EB] hover:border-[#000000] hover:text-[#000000]'
+                          }`}
                         >
                           {n.is_published !== false ? 'Published' : 'Draft'}
                         </button>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <button onClick={() => handleDelete(n.id, n.title)} className="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800" title="Delete Notification">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {confirmDeleteId === n.id ? (
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(n.id)}
+                                className="min-h-[36px] px-2.5 bg-[#DC2626] text-[#FFFFFF] text-[11px] font-semibold"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="min-h-[36px] px-2.5 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] text-[11px] font-semibold"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(n.id)}
+                              aria-label={`Delete notification ${n.title}`}
+                              className="min-h-[36px] min-w-[36px] p-2 border border-[#E5E7EB] bg-[#FFFFFF] text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                              title="Delete Notification"
+                            >
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -166,32 +212,76 @@ export const AdminNotifications: React.FC = () => {
 
       {/* Create Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-8 flex flex-col gap-6 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Create System Notification</h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notif-modal-title"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+        >
+          <div className="bg-[#FFFFFF] border-2 border-[#000000] max-w-lg w-full p-6 sm:p-8 flex flex-col gap-6">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+              <h2 id="notif-modal-title" className="text-base font-bold text-[#000000]">
+                Create System Notification
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="Close modal"
+                className="min-h-[36px] min-w-[36px] border border-[#E5E7EB] flex items-center justify-center text-[#000000] hover:bg-[#DC2626] hover:border-[#DC2626] hover:text-[#FFFFFF] transition-colors"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
 
-            <form onSubmit={handleCreate} className="flex flex-col gap-4 text-xs font-sans">
+            <form onSubmit={handleCreate} className="flex flex-col gap-4 text-xs">
               <div className="flex flex-col gap-1.5">
-                <label className="text-slate-400 font-mono">Title *</label>
-                <input type="text" required value={title} onChange={e => setTitle(e.target.value)} placeholder="Notification headline" className="bg-slate-950 border border-slate-700 px-3.5 py-2.5 rounded-xl text-white" />
+                <label className="text-[#000000] font-semibold uppercase tracking-[0.08em]">Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Notification headline"
+                  className="min-h-[44px] bg-[#FFFFFF] border border-[#E5E7EB] px-3.5 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#000000]"
+                />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-slate-400 font-mono">Message *</label>
-                <textarea rows={4} required value={message} onChange={e => setMessage(e.target.value)} placeholder="Notification body content..." className="bg-slate-950 border border-slate-700 p-3 rounded-xl text-white" />
+                <label className="text-[#000000] font-semibold uppercase tracking-[0.08em]">Message *</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Notification body content..."
+                  className="bg-[#FFFFFF] border border-[#E5E7EB] p-3 text-sm text-[#000000] focus:outline-none focus:border-[#000000]"
+                />
               </div>
 
-              <div className="flex items-center gap-2 pt-2">
-                <input type="checkbox" id="pub_notif" checked={isPublished} onChange={e => setIsPublished(e.target.checked)} className="rounded bg-slate-950 border-slate-700 text-emerald-600 focus:ring-0 w-4 h-4" />
-                <label htmlFor="pub_notif" className="text-slate-300 font-mono text-xs">Publish immediately</label>
+              <div className="flex items-center gap-2.5 pt-2">
+                <input
+                  type="checkbox"
+                  id="pub_notif"
+                  checked={isPublished}
+                  onChange={(e) => setIsPublished(e.target.checked)}
+                  className="w-4 h-4 accent-[#000000]"
+                />
+                <label htmlFor="pub_notif" className="text-[#000000] text-xs font-medium">
+                  Publish immediately
+                </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-slate-400 hover:text-white">Cancel</button>
-                <button type="submit" className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold">Publish Notification</button>
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="button button--outline min-h-[44px] text-xs"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="button min-h-[44px] text-xs">
+                  Publish Notification
+                </button>
               </div>
             </form>
           </div>

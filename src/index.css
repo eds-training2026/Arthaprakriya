@@ -1,1 +1,124 @@
 @import "tailwindcss";
+
+:root {
+  --black: #000000;
+  --white: #FFFFFF;
+  --gray: #F5F5F5;
+  --red: #DC2626;
+  --text-muted: #4B5563;
+  --rule: #E5E7EB;
+}
+
+@layer base {
+  html {
+    background: var(--white);
+    color: var(--black);
+    font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif;
+  }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+}
+
+.swiss-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.swiss-grid > .main {
+  grid-column: span 8 / span 8;
+}
+
+.swiss-grid > .aside {
+  grid-column: span 4 / span 4;
+}
+
+.eyebrow {
+  color: var(--red);
+  font-weight: 500;
+}
+
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--black);
+  border-radius: 0;
+  background: var(--black);
+  color: var(--white);
+  font-weight: 500;
+  transition: background-color 150ms linear, border-color 150ms linear, color 150ms linear;
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--black);
+}
+
+.button:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  .swiss-grid {
+    padding: 2.5rem 1rem;
+    gap: 1.5rem;
+  }
+
+  .swiss-grid > .main,
+  .swiss-grid > .aside {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

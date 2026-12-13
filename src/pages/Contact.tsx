@@ -1,76 +1,161 @@
-import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { EnquiryForm } from '../components/forms/EnquiryForm';
+import { CallbackRequestForm } from '../components/forms/CallbackRequestForm';
+
+const SETTINGS_STORAGE_KEY = 'arthaprakriya_site_settings';
+
+function readPublicSiteInfo() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        supportEmail: parsed.supportEmail || 'support@arthaprakriya.com',
+        officeAddress: parsed.officeAddress || 'Academic Counseling Desk · Online & Pan-India Support',
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {
+    supportEmail: 'support@arthaprakriya.com',
+    officeAddress: 'Academic Counseling Desk · Online & Pan-India Support',
+  };
+}
 
 export const Contact: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const collegeId = searchParams.get('collegeId') || '';
+  const courseId = searchParams.get('courseId') || '';
+  const siteInfo = readPublicSiteInfo();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+  const [activeTab, setActiveTab] = useState<'enquiry' | 'callback'>(
+    location.hash === '#callback' && !collegeId && !courseId ? 'callback' : 'enquiry'
+  );
+
+  useEffect(() => {
+    if (location.hash === '#callback' && !collegeId && !courseId) {
+      setActiveTab('callback');
+    }
+  }, [location.hash, collegeId, courseId]);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-12">
-      <div className="flex flex-col gap-6">
-        <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">Get in Touch</span>
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">We're Here to Help You Succeed</h1>
-        <p className="text-slate-400 text-sm leading-relaxed">
-          Have questions about our partner colleges, professional courses, or admissions? Send us a message and our academic advisors will respond promptly.
-        </p>
+    <div className="bg-white text-black">
+      {/* Header & Direct Info */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 sm:py-16 grid grid-cols-12 gap-8 items-end">
+        <div className="col-span-12 md:col-span-8 flex flex-col gap-4">
+          <span className="eyebrow text-xs uppercase tracking-wider">Admissions &amp; Support Desk</span>
+          <h1>We&apos;re Here to Help You Succeed</h1>
+          <p className="lead max-w-2xl">
+            Have questions about partner colleges, online courses, or admissions? Submit a detailed enquiry or request a quick callback from our academic advisors.
+          </p>
+        </div>
 
-        <div className="flex flex-col gap-4 pt-4">
-          <div className="flex items-center gap-3 text-xs text-slate-300">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400">
-              <Mail className="w-4 h-4" />
-            </div>
-            <span>support@edunexus.academy</span>
+        <aside className="col-span-12 md:col-span-4 bg-[#F5F5F5] border border-[#E5E7EB] p-6 flex flex-col gap-3 text-xs">
+          <div>
+            <span className="text-[#4B5563] block">Email</span>
+            <a
+              href={`mailto:${siteInfo.supportEmail}`}
+              className="font-bold text-black underline underline-offset-4 hover:text-[#DC2626]"
+            >
+              {siteInfo.supportEmail}
+            </a>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-300">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-teal-400">
-              <Phone className="w-4 h-4" />
-            </div>
-            <span>+1 (800) 555-EDU-NEXUS</span>
+          <div className="pt-2 border-t border-[#E5E7EB]">
+            <span className="text-[#4B5563] block">Counseling Hours</span>
+            <span className="font-bold text-black tabular-nums">Mon–Sat · 9:30 AM – 6:30 PM IST</span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-300">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400">
-              <MapPin className="w-4 h-4" />
-            </div>
-            <span>100 Innovation Way, Suite 400, San Francisco, CA</span>
+          <div className="pt-2 border-t border-[#E5E7EB]">
+            <span className="text-[#4B5563] block">Expected Response</span>
+            <span className="font-bold text-[#DC2626]">Within 1 business day</span>
+          </div>
+          <div className="pt-2 border-t border-[#E5E7EB]">
+            <span className="text-[#4B5563] block">Support Mode</span>
+            <span className="font-bold text-black">{siteInfo.officeAddress}</span>
+          </div>
+        </aside>
+      </section>
+
+      {/* Guided Form Tabs + What Happens Next */}
+      <section className="swiss-grid">
+        <div className="main flex flex-col gap-6">
+          <div role="tablist" aria-label="Choose contact option" className="grid grid-cols-2 border border-[#000000]">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'enquiry'}
+              onClick={() => setActiveTab('enquiry')}
+              className={`min-h-[44px] px-4 py-3 text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === 'enquiry'
+                  ? 'bg-[#000000] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#000000] hover:bg-[#F5F5F5]'
+              }`}
+            >
+              Send Detailed Enquiry
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'callback'}
+              onClick={() => setActiveTab('callback')}
+              className={`min-h-[44px] px-4 py-3 text-xs sm:text-sm font-semibold border-l border-[#000000] transition-colors ${
+                activeTab === 'callback'
+                  ? 'bg-[#000000] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#000000] hover:bg-[#F5F5F5]'
+              }`}
+            >
+              Request Quick Callback
+            </button>
+          </div>
+
+          <div id="callback" className="bg-[#F5F5F5] border border-[#E5E7EB] p-6 sm:p-8">
+            {activeTab === 'enquiry' ? (
+              <EnquiryForm defaultCollegeId={collegeId} defaultCourseId={courseId} />
+            ) : (
+              <CallbackRequestForm />
+            )}
           </div>
         </div>
-      </div>
 
-      <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 shadow-xl">
-        {submitted ? (
-          <div className="flex flex-col items-center justify-center py-12 gap-4 text-center">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-bold text-white">Message Sent Successfully!</h3>
-            <p className="text-xs text-slate-400">Thank you for reaching out. We will get back to you within 24 hours.</p>
+        <aside className="aside bg-[#F5F5F5] border border-[#E5E7EB] p-6 flex flex-col gap-5 h-fit">
+          <div className="border-b border-[#E5E7EB] pb-3">
+            <span className="eyebrow text-xs uppercase tracking-wider">What Happens Next</span>
+            <h2 className="text-lg font-bold text-black mt-1">Our Response Process</h2>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <h3 className="text-lg font-bold text-white mb-2">Send a Message</h3>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs text-slate-400 font-mono">Your Name</label>
-              <input type="text" required placeholder="John Doe" className="bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs text-slate-400 font-mono">Email Address</label>
-              <input type="email" required placeholder="john@example.com" className="bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs text-slate-400 font-mono">Message</label>
-              <textarea rows={4} required placeholder="How can we assist your educational journey?" className="bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <button type="submit" className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 mt-2">
-              <Send className="w-4 h-4" />
-              <span>Send Message</span>
-            </button>
-          </form>
-        )}
-      </div>
+
+          <ol className="space-y-4 text-xs">
+            <li className="flex items-start gap-3">
+              <span className="eyebrow tabular-nums shrink-0">01.</span>
+              <div>
+                <strong className="text-black block">Advisor Assignment</strong>
+                <span className="text-[#4B5563] leading-relaxed">
+                  Your request is routed to a specialist matching your preferred college or course stream.
+                </span>
+              </div>
+            </li>
+            <li className="flex items-start gap-3 pt-3 border-t border-[#E5E7EB]">
+              <span className="eyebrow tabular-nums shrink-0">02.</span>
+              <div>
+                <strong className="text-black block">Shortlist &amp; Syllabus Review</strong>
+                <span className="text-[#4B5563] leading-relaxed">
+                  We prepare eligibility checks, fee breakdowns, and upcoming intake deadlines before reaching out.
+                </span>
+              </div>
+            </li>
+            <li className="flex items-start gap-3 pt-3 border-t border-[#E5E7EB]">
+              <span className="eyebrow tabular-nums shrink-0">03.</span>
+              <div>
+                <strong className="text-black block">1-on-1 Guidance Call</strong>
+                <span className="text-[#4B5563] leading-relaxed">
+                  Get clear answers on admissions, scholarships, or online cohort enrollment in a 15-minute call.
+                </span>
+              </div>
+            </li>
+          </ol>
+        </aside>
+      </section>
     </div>
   );
 };

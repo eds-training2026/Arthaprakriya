@@ -1,81 +1,162 @@
-import React from 'react';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, BookOpen, User, LogOut, Shield } from 'lucide-react';
+import React, { useState } from 'react';
+import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { QuickQuestionsPopup } from '../common/QuickQuestionsPopup';
 
 export const UserLayout: React.FC = () => {
   const { session, role, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
     navigate('/');
   };
 
+  const navLinkClass = (path: string) =>
+    `whitespace-nowrap shrink-0 text-sm font-medium transition-colors py-1 border-b-2 ${
+      location.pathname === path
+        ? 'text-black border-[#DC2626]'
+        : 'text-[#4B5563] border-transparent hover:text-[#DC2626]'
+    }`;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-black flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <GraduationCap className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight text-white">EduNexus</span>
-              <span className="block text-[11px] text-emerald-400 font-medium">Global Academy & Portal</span>
-            </div>
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
+          {/* Zone 1: Brand Wordmark */}
+          <Link
+            to="/"
+            className="text-lg sm:text-xl font-bold tracking-tight text-black hover:text-[#DC2626] transition-colors whitespace-nowrap shrink-0"
+          >
+            Arthaprakriya
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <Link to="/" className="hover:text-emerald-400 transition-colors">Home</Link>
-            <Link to="/colleges" className="hover:text-emerald-400 transition-colors">Colleges</Link>
-            <Link to="/courses" className="hover:text-emerald-400 transition-colors">Courses</Link>
-            <Link to="/about" className="hover:text-emerald-400 transition-colors">About Us</Link>
-            <Link to="/contact" className="hover:text-emerald-400 transition-colors">Contact</Link>
+          {/* Zone 2: Navigation Links */}
+          <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+            {session ? (
+              <>
+                <Link to="/" className={navLinkClass('/')}>Home</Link>
+                <Link to="/consultancy" className={navLinkClass('/consultancy')}>Education Guidance</Link>
+                <Link to="/colleges" className={navLinkClass('/colleges')}>Colleges</Link>
+                <Link to="/institute" className={navLinkClass('/institute')}>Online Institute</Link>
+                <Link to="/courses" className={navLinkClass('/courses')}>Courses</Link>
+                <Link to="/contact" className={navLinkClass('/contact')}>Contact</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/consultancy" className={navLinkClass('/consultancy')}>Education Guidance</Link>
+                <Link to="/institute" className={navLinkClass('/institute')}>Online Institute</Link>
+                <Link to="/contact" className={navLinkClass('/contact')}>Contact</Link>
+              </>
+            )}
           </nav>
 
-          <div className="flex items-center gap-4">
+          {/* Zone 3: Primary Action */}
+          <div className="flex items-center gap-2 shrink-0">
             {session ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 {role === 'admin' ? (
-                  <Link 
-                    to="/admin" 
-                    className="px-3.5 py-2 text-xs font-semibold bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl flex items-center gap-1.5 hover:bg-emerald-600/30 transition-colors"
+                  <Link
+                    to="/admin"
+                    className="button text-xs py-2 px-4 whitespace-nowrap shrink-0"
                   >
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>Admin Panel</span>
+                    Admin Panel
                   </Link>
                 ) : (
-                  <Link 
-                    to="/dashboard" 
-                    className="px-3.5 py-2 text-xs font-semibold bg-slate-800 text-white rounded-xl flex items-center gap-1.5 hover:bg-slate-700 transition-colors border border-slate-700"
+                  <Link
+                    to="/dashboard"
+                    className="button text-xs py-2 px-4 whitespace-nowrap shrink-0"
                   >
-                    <User className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Dashboard</span>
+                    Dashboard
                   </Link>
                 )}
-                <button 
+                <button
+                  type="button"
                   onClick={handleSignOut}
-                  className="p-2 text-slate-400 hover:text-rose-400 transition-colors rounded-xl hover:bg-slate-800"
+                  aria-label="Sign out"
                   title="Sign out"
+                  className="p-2.5 border border-[#E5E7EB] text-black hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-3">
-                <Link to="/login" className="px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
-                  Log in
+              <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="button button--outline text-xs py-2 px-4 whitespace-nowrap shrink-0"
+                >
+                  Login
                 </Link>
-                <Link to="/signup" className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-lg shadow-emerald-600/20 transition-all">
-                  Sign up
+                <Link
+                  to="/signup"
+                  className="button text-xs py-2 px-4 whitespace-nowrap shrink-0"
+                >
+                  Sign Up
                 </Link>
               </div>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden p-2 border border-black text-black hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            className="md:hidden border-t border-[#E5E7EB] bg-[#F5F5F5] px-4 py-4 flex flex-col gap-1 text-sm font-medium"
+            aria-label="Mobile navigation"
+          >
+            {session ? (
+              <>
+                <Link to="/" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Home</Link>
+                <Link to="/consultancy" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Education Guidance</Link>
+                <Link to="/colleges" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Colleges</Link>
+                <Link to="/institute" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Online Institute</Link>
+                <Link to="/courses" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Courses</Link>
+                <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Contact</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/consultancy" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Education Guidance</Link>
+                <Link to="/institute" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 border-b border-[#E5E7EB] text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Online Institute</Link>
+                <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="px-3 py-3 text-black hover:text-[#DC2626] min-h-[44px] flex items-center">Contact</Link>
+                <div className="grid grid-cols-2 gap-3 pt-3 mt-1 border-t border-[#E5E7EB]">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="button button--outline text-xs min-h-[44px]"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="button text-xs min-h-[44px]"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              </>
+            )}
+          </nav>
+        )}
       </header>
+
+      {/* First-Visit / First-Login Quick Questions Popup */}
+      <QuickQuestionsPopup />
 
       {/* Main Content */}
       <main className="flex-1">
@@ -83,44 +164,39 @@ export const UserLayout: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 py-12">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2.5">
-              <GraduationCap className="w-5 h-5 text-emerald-400" />
-              <span className="font-bold text-white text-base">EduNexus</span>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Empowering students worldwide with top-tier education, elite institutions, and advanced professional courses.
+      <footer className="bg-[#F5F5F5] border-t border-[#E5E7EB] text-[#4B5563]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-12 grid grid-cols-12 gap-8">
+          <div className="col-span-12 md:col-span-5 flex flex-col gap-3">
+            <span className="text-base font-bold text-black tracking-tight">Arthaprakriya</span>
+            <p className="text-sm text-[#4B5563] leading-relaxed max-w-sm">
+              Advisors & Academy Portal connecting students with verified partner colleges, entrance guidance, and certified programs.
             </p>
           </div>
-          <div>
-            <h4 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Explore</h4>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/colleges" className="hover:text-emerald-400">Featured Colleges</Link></li>
-              <li><Link to="/courses" className="hover:text-emerald-400">Popular Courses</Link></li>
-              <li><Link to="/about" className="hover:text-emerald-400">Our Mission</Link></li>
+          <div className="col-span-6 md:col-span-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-black mb-3">Explore</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/consultancy" className="hover:text-[#DC2626] transition-colors">Education Guidance</Link></li>
+              <li><Link to="/colleges" className="hover:text-[#DC2626] transition-colors">Partner Colleges</Link></li>
+              <li><Link to="/institute" className="hover:text-[#DC2626] transition-colors">Online Institute</Link></li>
+              <li><Link to="/courses" className="hover:text-[#DC2626] transition-colors">Courses</Link></li>
+              <li><Link to="/about" className="hover:text-[#DC2626] transition-colors">About Us</Link></li>
             </ul>
           </div>
-          <div>
-            <h4 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Support</h4>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/contact" className="hover:text-emerald-400">Contact Us</Link></li>
-              <li><Link to="/login" className="hover:text-emerald-400">Student Portal</Link></li>
-              <li><Link to="/signup" className="hover:text-emerald-400">Create Account</Link></li>
+          <div className="col-span-6 md:col-span-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-black mb-3">Account & Support</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/contact" className="hover:text-[#DC2626] transition-colors">Contact Us</Link></li>
+              <li><Link to="/login" className="hover:text-[#DC2626] transition-colors">Student Login</Link></li>
+              <li><Link to="/signup" className="hover:text-[#DC2626] transition-colors">Sign Up</Link></li>
+              <li><Link to="/admin/login" className="hover:text-[#DC2626] transition-colors">Admin Login</Link></li>
             </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-white text-xs uppercase tracking-wider mb-3">Stay Updated</h4>
-            <p className="text-xs text-slate-400 mb-3">Subscribe for scholarship news and academic updates.</p>
-            <div className="flex gap-2">
-              <input type="email" placeholder="Your email" className="bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 flex-1" />
-              <button className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold">Join</button>
-            </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-6 pt-8 mt-8 border-t border-slate-800/60 text-center text-xs text-slate-500">
-          © 2026 EduNexus Academy. All rights reserved.
+        <div className="border-t border-[#E5E7EB]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#4B5563]">
+            <span>© 2026 Arthaprakriya. All rights reserved.</span>
+            <span>Education Guidance & Online Institute</span>
+          </div>
         </div>
       </footer>
     </div>

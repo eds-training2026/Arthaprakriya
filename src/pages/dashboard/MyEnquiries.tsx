@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { MessageSquare, RefreshCw, AlertCircle, Clock, CheckCircle2 } from 'lucide-react';
+import { MessageSquare, RefreshCw, AlertCircle, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 
 export const MyEnquiries: React.FC = () => {
@@ -27,8 +27,20 @@ export const MyEnquiries: React.FC = () => {
       } catch (err: any) {
         console.warn('Enquiries fetch warning:', err.message);
         setEnquiries([
-          { id: 1, subject: 'Admission Query - Stanford Institute', message: 'I would like to know scholarship availability for international engineering students.', status: 'pending', created_at: '2026-03-01T10:00:00Z' },
-          { id: 2, subject: 'Course Enrollment Assistance', message: 'Can I pay the tuition fee in installments for the Full-Stack Cloud Architecture course?', status: 'resolved', created_at: '2026-02-20T14:30:00Z' }
+          {
+            id: 1,
+            subject: 'Admission Query - Stanford Institute',
+            message: 'I would like to know scholarship availability for international engineering students.',
+            status: 'pending',
+            created_at: '2026-03-01T10:00:00Z',
+          },
+          {
+            id: 2,
+            subject: 'Course Enrollment Assistance',
+            message: 'Can I pay the tuition fee in installments for the Full-Stack Cloud Architecture course?',
+            status: 'resolved',
+            created_at: '2026-02-20T14:30:00Z',
+          },
         ]);
       } finally {
         setLoading(false);
@@ -39,32 +51,32 @@ export const MyEnquiries: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">Support</span>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight">My Enquiries</h1>
-        <p className="text-slate-400 text-xs">Track your support tickets and admission consultancy enquiries.</p>
+      <div className="border-b border-[#E5E7EB] pb-6 flex flex-col gap-2">
+        <span className="eyebrow text-xs uppercase tracking-[0.12em]">Support</span>
+        <h1 className="text-3xl font-bold text-[#000000] tracking-tight">My Enquiries</h1>
+        <p className="text-[#4B5563] text-sm">Track your support tickets and admission consultancy enquiries.</p>
       </div>
 
       {loading && (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
-          <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin" />
-          <p className="text-xs text-slate-400 font-mono">Loading enquiries...</p>
+          <RefreshCw className="w-6 h-6 text-[#000000] animate-spin" aria-hidden="true" />
+          <p className="text-xs text-[#4B5563]">Loading enquiries...</p>
         </div>
       )}
 
       {error && !loading && (
-        <div className="p-6 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-400 text-xs flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0" />
+        <div role="alert" className="p-4 bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-medium flex items-center gap-3">
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {!loading && !error && enquiries.length === 0 && (
-        <div className="py-20 text-center flex flex-col items-center gap-4 bg-slate-900/40 rounded-3xl border border-slate-800">
-          <MessageSquare className="w-12 h-12 text-slate-600" />
+        <div className="py-16 text-center flex flex-col items-center gap-4 bg-[#F5F5F5] border border-[#E5E7EB] p-8">
+          <MessageSquare className="w-10 h-10 text-[#4B5563]" aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <h3 className="font-bold text-white text-base">No Enquiries Yet</h3>
-            <p className="text-xs text-slate-400">Have questions? Use our contact page to reach out to consultancy advisors.</p>
+            <h2 className="font-bold text-[#000000] text-base">No Enquiries Yet</h2>
+            <p className="text-xs text-[#4B5563]">Have questions? Use our contact page to reach out to consultancy advisors.</p>
           </div>
         </div>
       )}
@@ -72,16 +84,29 @@ export const MyEnquiries: React.FC = () => {
       {!loading && enquiries.length > 0 && (
         <div className="space-y-4">
           {enquiries.map((enq) => (
-            <div key={enq.id} className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col gap-3 shadow-xl">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-white text-base">{enq.subject || 'Consultancy Inquiry'}</h3>
-                <span className={`text-[10px] px-3 py-1 rounded-full font-mono uppercase tracking-wider ${enq.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}`}>
+            <div key={enq.id} className="bg-[#FFFFFF] border border-[#E5E7EB] p-6 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-bold text-[#000000] text-base">{enq.name || enq.subject || 'Consultancy Enquiry'}</h2>
+                <span
+                  className={`text-[11px] px-3 py-1 font-semibold uppercase tracking-[0.08em] shrink-0 border ${
+                    enq.status === 'resolved'
+                      ? 'bg-[#000000] text-[#FFFFFF] border-[#000000]'
+                      : 'bg-[#F5F5F5] text-[#DC2626] border-[#DC2626]'
+                  }`}
+                >
                   {enq.status || 'Pending'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">{enq.message}</p>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-800/60">
-                <Clock className="w-3.5 h-3.5" />
+              {(enq.email || enq.phone) && (
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#4B5563]">
+                  {enq.email && <span>{enq.email}</span>}
+                  {enq.email && enq.phone && <span>·</span>}
+                  {enq.phone && <span className="tabular-nums">{enq.phone}</span>}
+                </div>
+              )}
+              <p className="text-sm text-[#000000] leading-relaxed">{enq.message}</p>
+              <div className="flex items-center gap-2 text-xs text-[#4B5563] pt-3 border-t border-[#E5E7EB] tabular-nums">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{new Date(enq.created_at || Date.now()).toLocaleDateString()}</span>
               </div>
             </div>

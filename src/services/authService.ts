@@ -31,7 +31,7 @@ export const authService = {
     if (error) throw error;
   },
 
-  async getUserRole(userId: string, email?: string): Promise<string> {
+  async getUserRole(userId: string, _email?: string): Promise<string> {
     try {
       const { data, error } = await supabase
         .from('user_roles')
@@ -40,19 +40,11 @@ export const authService = {
         .single();
 
       if (error || !data) {
-        // Fallback demo heuristic if table doesn't exist yet: 
-        // if email contains 'admin' or matches specific admin patterns, return 'admin', otherwise 'student'
-        if (email && (email.includes('admin') || email === 'admin@example.com')) {
-          return 'admin';
-        }
         return 'student';
       }
 
       return data.role || 'student';
-    } catch (err) {
-      if (email && (email.includes('admin') || email === 'admin@example.com')) {
-        return 'admin';
-      }
+    } catch {
       return 'student';
     }
   },
